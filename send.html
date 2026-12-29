@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send to Kindle</title>
+<style>
+body{background:#f7f4ea;color:#203831;font:16px/1.45 system-ui;margin:10vh auto;padding:0 6%;max-width:28rem}
+h1{font:normal 2.5rem Georgia;margin-bottom:.4em}
+label{display:block;margin:1.2em 0 .4em;font-weight:600}
+input:not([type=checkbox]),textarea,button{box-sizing:border-box;width:100%;font:inherit;border:1px solid #bdbfb4;padding:.8em;border-radius:.5em}
+button{margin:1.6em 0 .7em;background:#20564b;color:white;cursor:pointer}
+button:disabled{opacity:.6}
+</style>
+<h1>Send to Kindle</h1>
+<p>Paste a link or note, or choose a file. New items sync when KOReader wakes on home Wi-Fi.</p>
+<form method="post" action="/api/kindle/share" enctype="multipart/form-data">
+<label for="text">Link or note</label>
+<textarea id="text" name="text" rows="5"></textarea>
+<label for="file">File</label>
+<input type="file" id="file" name="file">
+<label><input type="checkbox" name="summarize" value="true"> Send an AI summary only</label>
+<small>When checked, extracted text goes to the computer’s configured local or cloud model.</small>
+<label for="key">Sender key</label>
+<input type="password" id="key" name="key" required autocomplete="current-password">
+<button>Send to library</button>
+<output aria-live="polite"></output>
+</form>
+<script>
+const form=document.querySelector('form'), button=form.querySelector('button'), statusLine=form.querySelector('output');
+form.onsubmit=async event=>{
+  event.preventDefault();
+  button.disabled=true;
+  statusLine.value='Sending…';
+  try {
+    const response=await fetch(form.action,{method:'POST',body:new FormData(form)});
+    const result=await response.json();
+    if(response.ok){
+      form.elements.text.value=form.elements.file.value='';
+      form.elements.summarize.checked=false;
+      statusLine.value='Queued. Check the computer log for the result.';
+    } else statusLine.value=result.detail || 'Could not send.';
+  } catch {statusLine.value='Check the connection and try again.'}
+  finally {button.disabled=false}
+};
+</script>
+</html>

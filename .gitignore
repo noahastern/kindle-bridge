@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/bridge.py
+!/catalog.py
+!/settings.py
+!/intake.py
+!/kindle.py
+!/send.html
+!/make_shortcut.py
+!/test_bridge.py
+!/plugin/
+!/plugin/main.lua
+!/plugin/_meta.lua
+!/plugin/sync.lua
+!/summaries.py
